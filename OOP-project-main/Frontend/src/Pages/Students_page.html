@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students Page</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_instructor_list.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<style>
+    body {
+    font-family: Arial, sans-serif;
+    background-color: #f8f8f8;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    width: 80%;
+    margin: auto;
+    padding: 20px;
+}
+
+.tabs {
+    display: flex;
+    justify-content: flex-start; /* Align tabs horizontally */
+    margin: 0; /* Remove any space between tabs and content */
+}
+
+.tab {
+    background-color: #98a4b0;
+    color: white;
+    padding: 15px;
+    cursor: pointer;
+    margin-right: 0; /* Remove space between tabs */
+    text-align: center;
+    border-radius: 5px 5px 0 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border: none; /* Remove any border */
+    transition: background-color 0.3s ease; /* Add smooth transition for color change */
+}
+
+.tab h3 {
+    margin: 0;
+}
+
+.tab:hover {
+    background-color: #05478d;
+}
+
+.tab.active {
+    background-color: #007bff; /* Brighter when active */
+}
+
+.tab.inactive {
+    background-color: #98a4b0; /* Darker when inactive (specifically for PROFILE) */
+    cursor: not-allowed; /* Make it look inactive by changing cursor */
+}
+
+.sheet-content {
+    width: 100%;
+    display: none;
+    background-color: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border: 1px solid #ddd;
+    margin-top: 0; /* Remove any space between tabs and content */
+}
+
+#instructions {
+    display: block; /* Initially show instructions sheet */
+}
+#instructions {
+    display: block; /* Initially show instructions sheet */
+}
+
+#seminars-table th:nth-child(1) {
+    width: 33%; /* Уже для "Seminar name" */
+}
+
+#seminars-table th:nth-child(2) {
+    width: 33%; /* Шире для "Time" */
+}
+
+#seminars-table th:nth-child(3) {
+    width: 33%; /* Например, "Place" */
+}
+
+
+        /* Add Seminar Popup */
+        #add-seminar-popup {
+            display: none;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            width: 300px;
+            text-align: center;
+        }
+
+        #add-seminar-popup input {
+            margin-bottom: 15px; /* Add space below inputs */
+            width: 80%; /* Ensure inputs and label take full width */
+            padding: 10px; /* Increase padding for better readability */
+            font-size: 16px;
+        }
+
+        #add-seminar-popup button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        /* Seminar Popup */
+        #seminar-popup {
+            display: none;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            width: 80%;  /* Maini atbilstoši nepieciešamajam platumam */
+            max-width: 1000px;  /* Maksimālais platums */
+            max-height: 80vh;
+            overflow: auto;  /* Ja saturs pārsniedz izmēru, parādīsies rullītis */
+            margin: auto;
+            text-align: center;
+        }
+
+        #seminar-popup table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        /* Tabulas konteiners, kas ļaus ritināt tabulas saturu */
+        #seminar-popup .table-container {
+            max-height: 300px;  /* Piemērs, regulējams atkarībā no vajadzībām */
+            overflow-y: auto;  /* Parādīs vertikālo rullīti */
+        }
+
+		.seminar-popup-buttons {
+            display: flex;
+            justify-content: space-evenly;
+            margin-bottom: 20px;
+        }
+
+        .seminar-popup-buttons button {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 16px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+.add-btn {
+    background-color: #007bff;
+    color: white;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+}
+
+th {
+    background-color: #007bff;
+    color: white;
+}
+
+.edit-btn {
+    background-color: #f0ad4e;
+    border: none;
+    cursor: pointer;
+}
+
+.delete-btn {
+    background-color: #d9534f;
+    border: none;
+    cursor: pointer;
+}
+
+#profile-details {
+    margin-top: 20px;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+.action-btn {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 18px;
+    margin: 0 5px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Hover effect for buttons */
+.action-btn:hover {
+    background-color: #ddd;
+}
+
+/* Specific styles for each button */
+.edit-btn {
+    background-color: #f0ad4e;
+}
+
+.delete-btn {
+    background-color: #d9534f;
+}
+
+.envelope-btn {
+    background-color: #007bff;
+    color: white;
+}
+
+.invite-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+#confirmation-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 18px;
+}
+
+#confirmation-dialog button {
+    background-color: #f0ad4e;
+    color: white;
+    border: none;
+    padding: 10px;
+    margin: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+#confirmation-dialog button:hover {
+    background-color: #e0852f;
+}
+
+/* Modal Styles */
+.modal {
+    font-family: Arial, sans-serif;
+    background-color: #f8f8f8;
+    display: none; /* Initially hidden */
+    position: fixed;
+    z-index: 1; /* Sit on top of everything */
+    left: 20%;
+    top: 0;
+    width: 30%; /* Full width */
+    height: 70%; /* Full height */
+    background-color: rgba(255, 255, 255, 0); /* Black background with transparency */
+    overflow: auto; /* Enable scroll if needed */
+    padding-top: 60px; /* Position the modal content */
+    display: flex; /* Use flexbox */
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
+}
+
+/* Modal Content */
+.modal-content {
+    background-color: white;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 50%;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column; /* Align items vertically */
+    align-items: center; /* Center items horizontally */
+    position: relative; /* Needed for positioning the close button */
+}
+
+.register-btn {
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 5px;
+    border-radius: 5px;
+}
+
+/* The Close Button */
+.close-btn {
+    color: #007bff;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute; /* Position it at the top right */
+    top: 10px; /* Adjust the distance from the top */
+    right: 10px; /* Adjust the distance from the right */
+}
+
+.close-btn:hover,
+.close-btn:focus {
+    color: rgb(0, 28, 139);
+    cursor: pointer;
+}
+
+/* Add space between input fields and button */
+.modal-content input,
+.modal-content label {
+    margin-bottom: 15px; /* Add space below inputs */
+    width: 100%; /* Ensure inputs and label take full width */
+    padding: 10px; /* Increase padding for better readability */
+    font-size: 16px; /* Increase font size */
+}
+
+.modal-content input[type="checkbox"] {
+    margin-right: 10px; /* Add some space between the checkbox and the text */
+    width: auto; /* Ensure the checkbox maintains its default size */
+    height: auto;
+}
+
+/* Make button spacing more consistent */
+.modal-content button {
+    margin-top: 10px; /* Add some space above the button */
+    padding: 12px 20px; /* Increase padding for a better button size */
+    font-size: 16px; /* Increase button font size */
+}
+
+
+/* General button hover effect */
+button:hover {
+    background-color: #0056b3;
+}
+
+/* Specific hover effect for the Save, Add Instructor, and Register buttons */
+.add-btn:hover,
+.register:hover,
+.save-btn:hover {
+    background-color: #0056b3; /* Darker blue for these buttons */
+    color: white; /* Keep the text color white */
+}
+
+.sortable-header {
+    position: relative;
+    cursor: pointer;
+}
+
+.sortable-header::after {
+    content: '';
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 5px solid black; /* Default arrow pointing down */
+    opacity: 0.5;
+}
+
+.sortable-header.asc::after {
+    border-bottom: 5px solid black; /* Arrow pointing down */
+    border-top: none;
+}
+
+.sortable-header.desc::after {
+    border-top: 5px solid black; /* Arrow pointing up */
+    border-bottom: none;
+}
+
+/* Noņemam bultiņu no pirmās kolonnas (Actions) */
+th:first-child::after {
+    display: none !important; /* Pilnībā noņemam bultiņu */
+}
+
+#filter-input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+/* Students page */
+.action-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    margin-right: 6px;
+    margin-left: 6px;
+    border-radius: 3px;
+    font-size: 18px;
+}
+
+.action-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+.action-button1 {
+    background-color: #d9534f;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    margin-right: 6px;
+    margin-left: 6px;
+    border-radius: 3px;
+    font-size: 18px;
+}
+
+.action-button1:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.actions-column {
+    width: 220px; /* Adjust the width as needed */
+}
+
+#filter-input {
+    width: 1200px; /* Adjust the width of the filter input */
+}
+</style>
+<body>
+	
+    <div class="container">
+        <!-- Tabs for Papers and Profile -->
+        <div class="tabs">
+            <div class="tab active" id="papers-tab" onclick="showTab('papers')">
+                <h3>PAPERS</h3>
+			</div>
+			<div class="tab" id="seminars-tab" onclick="showTab('seminars')">
+				<h3>SEMINARS</h3>
+            </div>
+            <div class="tab" id="profile-tab" onclick="showTab('profile')">
+                <h3>PROFILE</h3>
+            </div>
+        </div>
+
+        <!-- PAPERS Tab Content -->
+        <div id="papers" class="sheet-content">
+            <h2>List of Papers</h2>
+            <input type="text" id="filter-input" placeholder="Filter by title..." oninput="filterPapers()">
+            <div class="table-container">
+                <table id="papers-table">
+                    <thead>
+                        <tr>
+                            <th>Nr.</th>
+                            <th class="actions-column">Actions</th>
+                            <th>Title of the papers</th>
+                        </tr>
+                    </thead>
+                    <tbody id="papers-table-body">
+                        <!-- Papers will be dynamically inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+		<!-- SEMINARS Tab Content -->
+        <div id="seminars" class="sheet-content" style="display: none;">
+            <h2>Seminars</h2>
+            <div class="table-container">
+                <table id="seminars-table">
+                    <thead>
+                        <tr>
+                            <th>Seminar name</th>
+                            <th>Time and date</th>
+							<th>Place</th>
+                        </tr>
+                    </thead>
+                    <tbody id="seminars-table-body">
+                        <!-- Papers will be dynamically inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <!-- PROFILE Tab Content -->
+        <div id="profile" class="sheet-content" style="display: none;">
+            <h2>Profile</h2>
+            <input type="hidden" id="student-id" value="{{ students.id }}"> <!-- Hidden field for student_id -->
+            <button onclick="editData(this)" class="register-btn">Edit data</button>
+            <button id="changePass" class="register-btn" onclick="changePassword(this)">Change password</button>
+            <input type="hidden" id="stud-id" value="{{ students.id }}" style="display: none;">
+            <table>
+                <tr><td>Name:</td><td><input type="text" id="name" value="{{ students.name }}" readonly></td></tr>
+                <tr><td>Surname:</td><td><input type="text" id="surname" value="{{ students.surname }}" readonly></td></tr>
+                <tr><td>Username:</td><td><input type="text" id="username" value="{{ students.username }}" readonly></td></tr>
+                <tr><td>Email:</td><td><input type="email" id="email" value="{{ students.email }}" readonly></td></tr>
+                <tr><td>Password:</td><td><input type="password" id="password" value="{{ students.password }}" readonly></td></tr>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+
+///Funkcija lai parādīt seminārus semināru sadaļā
+function fetchSeminars(studentId) {
+    fetch(`/students/get-seminars?student_id=${studentId}`) // Передаем ID студента
+        .then(response => response.json())
+        .then(data => {
+            console.log("Загруженные семинары:", data);
+            if (data.seminars) {
+                renderSeminars(data.seminars);
+            }
+        })
+        .catch(error => console.error("Ошибка загрузки семинаров:", error));
+}
+
+function renderSeminars(seminars) {
+    const tbody = document.getElementById("seminars-table-body");
+    tbody.innerHTML = ""; // Очищаем таблицу перед вставкой данных
+
+    seminars.forEach(seminar => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${seminar.name}</td>
+            <td>${seminar.time || "Дата не указана"}</td>
+            <td>${seminar.place}</td>
+        `;
+
+        tbody.appendChild(row);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const studentId = 1; // Здесь должен быть ID авторизованного студента
+    fetchSeminars(studentId);
+});
+
+
+/// Edit Data
+function editData(button) {
+    const inputs = document.querySelectorAll('#profile input');
+    let canEdit = false;
+    let updatedData = {};
+
+    const studId = document.getElementById('stud-id').value;
+    updatedData['stud-id'] = studId;  // Add it to the updated data
+
+    inputs.forEach(input => {
+        if (input.id !== "password" && input.id !== "stud-id") {  // Skip password and stud-id field
+            if (input.readOnly) {
+                input.readOnly = false;  // Make the field editable
+                canEdit = true;  // Mark as editable
+            } else {
+                input.readOnly = true;  // Make the field readonly
+
+                // Collect the updated data (if it's not readonly)
+                updatedData[input.id] = input.value;
+            }
+        }
+    });
+
+    // Change the button text accordingly
+    if (canEdit) {
+        button.textContent = "Save data"; // If editable, prompt for saving
+    } else {
+        button.textContent = "Edit data"; // If all fields are readonly, prompt for editing
+
+        // Send updated data to the backend
+        sendUpdatedProfileData(updatedData);
+    }
+
+}
+
+// Function to send the updated profile data to the backend
+function sendUpdatedProfileData(data) {
+    fetch('/students/edit_profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)  // Send the collected updated data
+    })
+    .then(response => response.json())
+    .then(responseData => {
+        if (responseData.success) {
+            // Update the table or UI accordingly
+            document.getElementById("name").value = data.name;
+            document.getElementById("surname").value = data.surname;
+            document.getElementById("username").value = data.username;
+            document.getElementById("email").value = data.email;
+
+            alert("Profile updated successfully!");
+        } else {
+            alert("Error updating student: " + responseData.error);
+        }
+    })
+    .catch(error => {
+        console.error("Error updating student:", error);
+        alert("An error occurred while updating the student.");
+    });
+}
+
+
+        function showTab(tabName) {
+            document.getElementById("papers").style.display = "none"; 
+			document.getElementById("seminars").style.display = "none";
+            document.getElementById("profile").style.display = "none";
+            document.getElementById("papers-tab").classList.remove("active");
+			document.getElementById("seminars-tab").classList.remove("active");
+            document.getElementById("profile-tab").classList.remove("active");
+
+            document.getElementById(tabName).style.display = "block";
+            document.getElementById(tabName + "-tab").classList.add("active");
+        }
+
+        function filterPapers() {
+            const filter = document.getElementById('filter-input').value.toUpperCase();
+            const rows = document.querySelectorAll("#papers-table-body tr");
+            rows.forEach(row => {
+                const title = row.querySelector("td:nth-child(3)").textContent.toUpperCase();
+                row.style.display = title.includes(filter) ? "" : "none";
+            });
+        }
+
+        function fetchPapers() {
+            fetch('/students/get-papers')
+            .then(response => response.json())
+            .then(data => {
+                if (data.papers) {
+                    const loggedInStudentId = document.getElementById('student-id').value;
+                    chosenPapers = data.papers.filter(paper => paper.student_id == loggedInStudentId).length;
+                    renderPapers(data.papers);
+                }
+            })
+            .catch(error => console.error("Error fetching papers:", error));
+        }
+
+function renderPapers(papers) {
+    const tbody = document.getElementById("papers-table-body");
+    tbody.innerHTML = "";  // Notīra tabulu pirms jaunu datu pievienošanas
+
+    papers.forEach((paper, index) => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>
+                <button class="action-button" onclick="viewPaper(${paper.id})">View</button>
+            </td>
+            <td>${paper.title}</td>
+        `;
+
+        tbody.appendChild(row);
+    });
+}
+
+function viewPaper(id) {
+    alert("Viewing paper ID: " + id);
+}
+
+
+function renderPapers(papers) {
+    const tbody = document.getElementById("papers-table-body");
+    const loggedInStudentId = document.getElementById("student-id").value; // Ielogotā studenta ID
+
+    tbody.innerHTML = "";  // Notīrīt tabulu
+
+    papers.sort((a, b) => a.title.localeCompare(b.title)).forEach(paper => {
+        const row = document.createElement("tr");
+        const isChosen = paper.student_id !== null;
+        const isOwner = paper.student_id == loggedInStudentId;
+
+        row.innerHTML = `
+            <td>${paper.id}</td>
+            <td>
+                <button class="action-button" onclick="choosePaper(${paper.id})" ${isChosen ? "disabled" : ""}>
+                    Izvēlēties
+                </button>
+                <button class="action-button1" onclick="declinePaper(${paper.id})" 
+                    ${!isOwner ? "disabled" : ""}> 
+                    Atteikties
+                </button>
+            </td>
+            <td>${paper.title} ${isChosen ? "(Stud_ID: " + paper.student_id + ")" : ""}</td>
+        `;
+
+        tbody.appendChild(row);
+    });
+}
+
+function declinePaper(paperId) {
+    fetch(`/students/decline-paper/${paperId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => {
+        if (response.ok) {
+            alert("Paper declined successfully!");
+            chosenPapers--; // Samazina izvēlēto rakstu skaitu
+            fetchPapers();  // Atsvaidzina sarakstu
+        } else {
+            alert("Failed to decline paper. Please try again.");
+        }
+    })
+    .catch(error => {
+        console.error("Error declining paper:", error);
+        alert("An error occurred. Please try again.");
+    });
+}
+        document.addEventListener("DOMContentLoaded", () => {
+            console.log("Page loaded, starting data load...");  // Debugging message
+            fetchPapers();
+            showTab('papers');
+        });
+
+
+		function fetchSeminars() {
+			fetch('/students/get-seminars')
+				.then(response => response.json())
+				.then(data => {
+					if (data.seminars) {
+						renderSeminars(data.seminars);
+					}
+				})
+				.catch(error => console.error("Error fetching seminars:", error));
+		}
+		
+		function renderSeminars(seminars) {
+			const tbody = document.getElementById("seminars-table-body");
+			tbody.innerHTML = ""; 
+		
+			seminars.forEach((seminar, index) => {
+				const row = document.createElement("tr");
+		
+				row.innerHTML = `
+					<td>${seminar.name}</td>
+					<td>${seminar.time}</td>
+					<td>${seminar.place}</td>
+				`;
+		
+				tbody.appendChild(row);
+			});
+		}
+
+let chosenPapers = 0; // Skaits izvēlētajiem rakstiem
+
+function choosePaper(paperId) {
+    const studentId = document.getElementById('student-id').value; // Iegūst student_id
+
+    if (chosenPapers >= 3) {
+        alert("You can't choose more than 3 papers!");
+        return;
+    }
+
+    console.log(`Student ${studentId} trying to choose paper ${paperId}`);
+
+    fetch(`/students/choose-paper/${paperId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ student_id: studentId }), 
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log("Response data:", data); 
+
+        if (data.success) {
+            alert("Paper chosen successfully!");
+            chosenPapers++;  // Palielinām izvēlēto rakstu skaitu
+            fetchPapers();   // Atjauninām sarakstu
+        } else {
+            alert(data.error || "Failed to choose paper. Please try again.");
+        }
+    })
+    .catch(error => {
+        console.error("Error choosing paper:", error);
+        alert("An error occured. Please try again.");
+    });
+}
+
+
+function changePassword() {
+    window.location.href = "/students/parole";  // Directly redirect to the page
+    }
+
+    </script>
+</body>
+</html>

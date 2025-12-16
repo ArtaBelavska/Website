@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register New User</title>
+    <link rel="stylesheet" href="styles_register.css">
+</head>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f8f8f8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    
+    
+    .container {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+    }
+    
+    .register-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        position: relative;
+        width: 350px;
+        text-align: center;
+    }
+    
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: none;
+        border: none;
+        font-size: 22px;
+        color: #007bff;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    
+    .close-btn:hover {
+        color: rgb(0, 28, 139);
+    }
+    
+    h2 {
+        margin: 10px 0 20px;
+        font-size: 22px;
+    }
+    
+    input {
+        width: 90%;
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    
+    .create-btn {
+        background-color: #007bff;
+        color: white;
+        padding: 12px;
+        border: none;
+        width: 100%;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        margin-top: 15px;
+    }
+    
+    .create-btn:hover {
+        background-color: #0056b3;
+    }
+    </style>
+<body>
+    <div class="container">
+        <div class="register-box">
+            <button class="close-btn" onclick="closeForm()">✖</button>
+            <h2>Register New Administrator</h2>
+            <form id="registerForm" onsubmit="return handleSubmit(event)">
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <div id="errorMessages" class="error-messages"></div>
+                <button type="submit" class="create-btn">Create</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function closeForm() {
+            document.querySelector(".register-box").style.display = "none";
+        }
+    
+        // Handle the form submission with fetch
+        async function handleSubmit(event) {
+            event.preventDefault(); // Prevent default form submission
+    
+            const email = document.getElementById("email").value;
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            let errorMessages = document.getElementById("errorMessages");
+
+            // Clear previous errors
+            errorMessages.innerHTML = "";
+    
+            let valid = true;
+    
+            // Validate username
+            if (username.length < 5) {
+                valid = false;
+                errorMessages.innerHTML += "<p style='color: red; font-size: 14px;'>Username must be at least 5 symbols long.</p>";
+            }
+            
+            if (!/^[a-zA-Z0-9]+$/.test(username)) {
+                valid = false;
+                errorMessages.innerHTML += "<p style='color: red; font-size: 14px;'>Username must contain only letters and numbers.</p>";
+            }
+
+            // Validate email
+            let emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+            if (!emailPattern.test(email)) {
+                valid = false;
+                errorMessages.innerHTML += "<p style='color: red; font-size: 14px;'>Wrong email format.</p>";
+            }
+
+            // Validate password
+            if (password.length < 6) {
+                valid = false;
+                errorMessages.innerHTML += "<p style='color: red; font-size: 14px;'>Password must be at least 6 characters long.</p>";
+            }
+
+            if (!/\d/.test(password)) {
+                valid = false;
+                errorMessages.innerHTML += "<p style='color: red; font-size: 14px;'>Password must contain at least one number.</p>";
+            }
+
+            // If validation fails, display errors and return
+            if (!valid) {
+                return; // Stop the form submission
+            }
+    
+            // Prepare the data to be sent
+            const data = {
+                email: email,
+                username: username,
+                password: password
+            };
+    
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+    
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert(result.message); // Show success message
+                    window.location.href = '/'; // Redirect back to the main page
+                } else {
+                    // Show error messages from the server
+                    errorMessages.innerHTML = "<ul>";
+                    result.errors.forEach(error => {
+                        errorMessages.innerHTML += `<li>${error}</li>`;
+                    });
+                    errorMessages.innerHTML += "</ul>";
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            }
+        }
+    
+        // Function to display error messages
+        function displayErrors(errors) {
+            const errorMessagesContainer = document.getElementById("errorMessages");
+            errorMessagesContainer.innerHTML = "<ul>";
+            errors.forEach(error => {
+                errorMessagesContainer.innerHTML += `<li>${error}</li>`;
+            });
+            errorMessagesContainer.innerHTML += "</ul>";
+        }
+    </script>
+    
+</body>
+</html>
